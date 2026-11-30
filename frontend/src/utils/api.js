@@ -1,20 +1,9 @@
-// API client dùng chung cho frontend Sách Cũ Việt (Sprint 3).
+// API client dùng chung cho frontend Sách Cũ Việt (Sprint 1 đến Sprint 3).
 //
-// Quy ước path (để agent backend đối chiếu):
-// - Các path đã chốt trong task: GET /products, GET /products/:id,
-//   GET /categories, GET /shops/:id.
-// - Các path còn lại dùng REST quy ước, backend cần map đúng như sau:
-//   GET /shops/my, POST /shops, PUT /shops/my,
-//   POST /products, PUT /products/:id, DELETE /products/:id,
-//   GET /cart, POST /cart { product, quantity },
-//   PUT /cart/:productId { quantity }, DELETE /cart/:productId,
-//   POST /orders, GET /orders/my, GET /orders/:id, GET /orders/seller,
-//   PUT /orders/:id/status { status },
-//   GET /admin/users, PUT /admin/users/:id/status { status },
-//   GET /admin/products, PUT /admin/products/:id/status { status },
-//   DELETE /admin/products/:id, GET /admin/orders,
-//   POST /reports { product, reason },
-//   GET /admin/reports, PUT /admin/reports/:id { status }.
+// Quy ước path:
+// - Public: GET /products, GET /products/:id, GET /categories, GET /shops/:id.
+// - Shop của người dùng: GET /shops/my, POST /shops, PUT /shops/my.
+// - Sản phẩm của người bán: POST /products, PUT /products/:id, DELETE /products/:id.
 // - Mọi request đều gửi kèm cookie phiên (credentials: 'include').
 
 import { API_BASE_URL } from './auth.js';
@@ -114,66 +103,3 @@ export const updateProduct = (id, formData) =>
 
 export const deleteProduct = (id) => apiDelete(`/products/${encodeURIComponent(id)}`);
 
-// ---------------------------------------------------------------------------
-// Cart
-// ---------------------------------------------------------------------------
-
-export const getCart = () => apiGet('/cart');
-
-// `product` nhận id chuỗi hoặc object product (lấy product._id).
-// Backend POST /cart nhận body { product, quantity } (quantity nguyên >= 1).
-export function addToCart(product, quantity = 1) {
-  const productId = typeof product === 'string' ? product : product?._id;
-  return apiPost('/cart', { product: productId, quantity });
-}
-
-export const updateCartItem = (productId, quantity) =>
-  apiPut(`/cart/${encodeURIComponent(productId)}`, { quantity });
-
-export const removeCartItem = (productId) =>
-  apiDelete(`/cart/${encodeURIComponent(productId)}`);
-
-// ---------------------------------------------------------------------------
-// Orders
-// ---------------------------------------------------------------------------
-
-export const checkoutOrder = (payload) => apiPost('/orders', payload);
-
-export const getMyOrders = () => apiGet('/orders/my');
-
-export const getOrder = (id) => apiGet(`/orders/${encodeURIComponent(id)}`);
-
-export const getSellerOrders = () => apiGet('/orders/seller');
-
-export const updateOrderStatus = (id, status) =>
-  apiPut(`/orders/${encodeURIComponent(id)}/status`, { status });
-
-// ---------------------------------------------------------------------------
-// Admin
-// ---------------------------------------------------------------------------
-
-export const adminListUsers = () => apiGet('/admin/users');
-
-export const adminUpdateUserStatus = (id, status) =>
-  apiPut(`/admin/users/${encodeURIComponent(id)}/status`, { status });
-
-export const adminListProducts = () => apiGet('/admin/products');
-
-export const adminUpdateProductStatus = (id, status) =>
-  apiPut(`/admin/products/${encodeURIComponent(id)}/status`, { status });
-
-export const adminDeleteProduct = (id) =>
-  apiDelete(`/admin/products/${encodeURIComponent(id)}`);
-
-export const adminListOrders = () => apiGet('/admin/orders');
-
-// ---------------------------------------------------------------------------
-// Reports (báo cáo vi phạm)
-// ---------------------------------------------------------------------------
-
-export const createReport = (payload) => apiPost('/reports', payload);
-
-export const adminListReports = () => apiGet('/admin/reports');
-
-export const adminUpdateReport = (id, status) =>
-  apiPut(`/admin/reports/${encodeURIComponent(id)}`, { status });
