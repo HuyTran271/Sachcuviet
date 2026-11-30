@@ -1,5 +1,7 @@
 import Shop from '../models/Shop.js';
 
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // @desc  Lấy shop của chính mình
 // @method GET
 // @endpoint /api/shops/my
@@ -26,6 +28,11 @@ const listShops = async (req, res, next) => {
         const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 12));
 
         const filter = { status: 'active' };
+
+        const { q } = req.query;
+        if (q && typeof q === 'string' && q.trim()) {
+            filter.name = new RegExp(escapeRegExp(q.trim()), 'i');
+        }
 
         const total = await Shop.countDocuments(filter);
         const totalPages = Math.max(1, Math.ceil(total / limit));

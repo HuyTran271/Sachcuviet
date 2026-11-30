@@ -33,7 +33,9 @@ export default function Home() {
   const navigate = useNavigate();
 
   const [categories, setCategories] = useState([]);
-  const [shops, setShops] = useState([]);
+  const [shopQuery, setShopQuery] = useState('');
+  const [shopSuggestions, setShopSuggestions] = useState([]);
+  const [shopSuggestionsOpen, setShopSuggestionsOpen] = useState(false);
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -62,19 +64,27 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    const keyword = shopQuery.trim();
+    if (!keyword) return undefined;
+
     let cancelled = false;
-    listShops({ limit: 100 })
-      .then((data) => {
-        if (!cancelled) setShops(Array.isArray(data) ? data : data.shops || []);
-      })
-      .catch(() => {
-        // Không chặn trang chủ nếu chỉ lỗi tải gian hàng.
-        if (!cancelled) setShops([]);
-      });
+    const timer = setTimeout(() => {
+      listShops({ q: keyword, limit: 10 })
+        .then((data) => {
+          if (!cancelled) {
+            setShopSuggestions(Array.isArray(data) ? data : data.shops || []);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setShopSuggestions([]);
+        });
+    }, 300);
+
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, []);
+  }, [shopQuery]);
 
   const fetchProducts = useCallback(async (filters, targetPage) => {
     setLoading(true);
@@ -104,9 +114,43 @@ export default function Home() {
     setDraftFilters((prev) => ({ ...prev, [field]: event.target.value }));
   };
 
+  const handleShopQueryChange = (event) => {
+    setShopQuery(event.target.value);
+    setDraftFilters((prev) => ({ ...prev, shop: '' }));
+    setShopSuggestionsOpen(true);
+  };
+
+  const selectShop = (shop) => {
+    setShopQuery(shop.name || '');
+    setDraftFilters((prev) => ({ ...prev, shop: shop._id }));
+    setShopSuggestionsOpen(false);
+  };
+
+  const handleShopKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      setShopSuggestionsOpen(false);
+      return;
+    }
+    if (
+      event.key === 'Enter' &&
+      shopSuggestionsOpen &&
+      shopSuggestions.length > 0 &&
+      !draftFilters.shop
+    ) {
+      event.preventDefault();
+      selectShop(shopSuggestions[0]);
+    }
+  };
+
   const handleSearch = (event) => {
     event.preventDefault();
+    if (shopQuery.trim() && !draftFilters.shop) {
+      setError('Hãy chọn gian hàng trong danh sách gợi ý.');
+      setShopSuggestionsOpen(true);
+      return;
+    }
     setNotice('');
+    setError('');
     setAppliedFilters(draftFilters);
     setPage(1);
   };
@@ -114,6 +158,9 @@ export default function Home() {
   const handleClearFilters = () => {
     setDraftFilters(EMPTY_FILTERS);
     setAppliedFilters(EMPTY_FILTERS);
+    setShopQuery('');
+    setShopSuggestions([]);
+    setShopSuggestionsOpen(false);
     setPage(1);
     setNotice('');
   };
@@ -155,21 +202,40 @@ export default function Home() {
               </select>
             </div>
 
-            <div className="home-filter-field">
+            <div className="home-filter-field home-shop-field">
               <label htmlFor="home-shop" className="home-filter-label">Gian hàng</label>
-              <select
+              <input
                 id="home-shop"
-                className="home-filter-select"
-                value={draftFilters.shop}
-                onChange={handleFilterChange('shop')}
-              >
-                <option value="">Tất cả gian hàng</option>
-                {shops.map((shop) => (
-                  <option key={shop._id} value={shop._id}>
-                    {shop.name}
-                  </option>
-                ))}
-              </select>
+                className="home-filter-select home-shop-input"
+                type="text"
+                value={shopQuery}
+                onChange={handleShopQueryChange}
+                onFocus={() => setShopSuggestionsOpen(true)}
+                onBlur={() => setTimeout(() => setShopSuggestionsOpen(false), 120)}
+                onKeyDown={handleShopKeyDown}
+                placeholder="Gõ tên gian hàng"
+                autoComplete="off"
+              />
+              {shopSuggestionsOpen && shopQuery.trim() && shopSuggestions.length > 0 && (
+                <div className="home-shop-suggestions">
+                  {shopSuggestions.map((shop) => (
+                    <button
+                      key={shop._id}
+                      type="button"
+                      className="home-shop-suggestion"
+                      onMouseDown={(event) => {
+                        event.preventDefault();
+                        selectShop(shop);
+                      }}
+                    >
+                      <span>{shop.name}</span>
+                      {shop.owner?.name && (
+                        <span className="home-shop-suggestion-owner">{shop.owner.name}</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <Input
