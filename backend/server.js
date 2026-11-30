@@ -30,8 +30,30 @@ if (!process.env.MONGODB_URL) {
 connectDB();
 
 app.use(express.json());
+
+const configuredOrigins = [
+    process.env.FRONTEND_URL,
+    ...(process.env.FRONTEND_URLS || '').split(','),
+]
+    .map((origin) => origin?.trim())
+    .filter(Boolean);
+
+const allowedOrigins = new Set([
+    'http://localhost:5173',
+    'https://sachcuviet.netlify.app',
+    ...configuredOrigins,
+]);
+
+const netlifyPreviewOrigin = /^https:\/\/[a-z0-9-]+--sachcuviet\.netlify\.app$/;
+
+const isAllowedOrigin = (origin) => (
+    !origin || allowedOrigins.has(origin) || netlifyPreviewOrigin.test(origin)
+);
+
 app.use(cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    origin(origin, callback) {
+        callback(null, isAllowedOrigin(origin));
+    },
     credentials: true
 }));
 app.use(cookieParser());
