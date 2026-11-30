@@ -1,6 +1,7 @@
 import express from 'express';
 import {
     getMyShop,
+    listShops,
     createShop,
     updateMyShop,
     getShopById
@@ -11,6 +12,7 @@ import { uploadAvatar, validateUploadedImages, storeUploadedImages } from '../ut
 const router = express.Router();
 
 router.get('/my', protect, getMyShop);
+router.get('/', listShops);
 router.post('/', protect, uploadAvatar, validateUploadedImages, storeUploadedImages, createShop);
 router.put('/my', protect, uploadAvatar, validateUploadedImages, storeUploadedImages, updateMyShop);
 router.get('/:id', getShopById);

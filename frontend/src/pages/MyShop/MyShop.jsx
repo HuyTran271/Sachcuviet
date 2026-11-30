@@ -78,18 +78,15 @@ export default function MyShop() {
   useEffect(() => {
     if (!shop) return;
     let cancelled = false;
+    const shopId = String(shop._id || shop.id || '');
+    if (!shopId) return;
     queueMicrotask(() => {
       if (!cancelled) setProductsLoading(true);
     });
-    listProducts()
+    listProducts({ shop: shopId, limit: 100 })
       .then((res) => {
         if (cancelled) return;
-        const shopId = String(shop._id || shop.id || '');
-        setMyProducts(
-          toArray(res).filter(
-            (p) => String(p.shop?._id ?? p.shop ?? p.shopId ?? '') === shopId
-          )
-        );
+        setMyProducts(toArray(res));
       })
       .catch((err) => {
         if (!cancelled) setError(err?.message || 'Không tải được sách của gian hàng.');
@@ -97,6 +94,9 @@ export default function MyShop() {
       .finally(() => {
         if (!cancelled) setProductsLoading(false);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [shop]);
 
   const handleSubmit = async (e) => {

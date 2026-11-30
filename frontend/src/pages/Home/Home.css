@@ -240,11 +240,12 @@
 
 @media (min-width: 960px) {
   .home-filters {
-    grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
     align-items: end;
   }
 
   .home-filter-actions {
-    grid-column: auto;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
   }
 }

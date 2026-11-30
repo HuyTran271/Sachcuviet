@@ -63,7 +63,7 @@ export const apiPutForm = (path, formData) =>
 // Products & categories (public)
 // ---------------------------------------------------------------------------
 
-// params là object { q, category, minPrice, maxPrice, condition, page, limit }.
+// params là object { q, category, shop, minPrice, maxPrice, condition, page, limit }.
 // Các key rỗng ('' / null / undefined) được bỏ trước khi gửi.
 export function listProducts(params = {}) {
   const query = new URLSearchParams();
@@ -83,6 +83,17 @@ export const listCategories = () => apiGet('/categories');
 // ---------------------------------------------------------------------------
 // Shops
 // ---------------------------------------------------------------------------
+
+export function listShops(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== '' && value !== null && value !== undefined) {
+      query.append(key, value);
+    }
+  });
+  const qs = query.toString();
+  return apiGet(qs ? `/shops?${qs}` : '/shops');
+}
 
 export const getMyShop = () => apiGet('/shops/my');
 

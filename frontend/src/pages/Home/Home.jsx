@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser } from '../../utils/auth';
-import { listCategories, listProducts, productImageUrl } from '../../utils/api';
+import { listCategories, listProducts, listShops, productImageUrl } from '../../utils/api';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import Alert from '../../components/common/Alert';
@@ -10,7 +10,7 @@ import './Home.css';
 
 const PAGE_LIMIT = 12;
 
-const EMPTY_FILTERS = { q: '', category: '', minPrice: '', maxPrice: '', condition: '' };
+const EMPTY_FILTERS = { q: '', category: '', shop: '', minPrice: '', maxPrice: '', condition: '' };
 
 function formatPrice(price) {
   const value = Number(price);
@@ -33,6 +33,7 @@ export default function Home() {
   const navigate = useNavigate();
 
   const [categories, setCategories] = useState([]);
+  const [shops, setShops] = useState([]);
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -54,6 +55,21 @@ export default function Home() {
       .catch(() => {
         // Không chặn trang chủ nếu chỉ lỗi tải thể loại.
         if (!cancelled) setCategories([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    listShops({ limit: 100 })
+      .then((data) => {
+        if (!cancelled) setShops(Array.isArray(data) ? data : data.shops || []);
+      })
+      .catch(() => {
+        // Không chặn trang chủ nếu chỉ lỗi tải gian hàng.
+        if (!cancelled) setShops([]);
       });
     return () => {
       cancelled = true;
@@ -134,6 +150,23 @@ export default function Home() {
                 {categories.map((category) => (
                   <option key={category._id} value={category._id}>
                     {category.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="home-filter-field">
+              <label htmlFor="home-shop" className="home-filter-label">Gian hàng</label>
+              <select
+                id="home-shop"
+                className="home-filter-select"
+                value={draftFilters.shop}
+                onChange={handleFilterChange('shop')}
+              >
+                <option value="">Tất cả gian hàng</option>
+                {shops.map((shop) => (
+                  <option key={shop._id} value={shop._id}>
+                    {shop.name}
                   </option>
                 ))}
               </select>

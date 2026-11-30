@@ -16,6 +16,33 @@ const getMyShop = async (req, res, next) => {
     }
 };
 
+// @desc  Lấy danh sách shop công khai
+// @method GET
+// @endpoint /api/shops
+// @access Public
+const listShops = async (req, res, next) => {
+    try {
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 12));
+
+        const filter = { status: 'active' };
+
+        const total = await Shop.countDocuments(filter);
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+
+        const shops = await Shop.find(filter)
+            .select('name avatar description owner createdAt')
+            .populate('owner', 'name')
+            .sort({ createdAt: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit);
+
+        res.json({ success: true, shops, page, totalPages, total });
+    } catch (error) {
+        next(error);
+    }
+};
+
 // @desc  Tạo shop (mỗi user tối đa 1 shop)
 // @method POST
 // @endpoint /api/shops
@@ -105,6 +132,7 @@ const getShopById = async (req, res, next) => {
 
 export {
     getMyShop,
+    listShops,
     createShop,
     updateMyShop,
     getShopById
