@@ -43,7 +43,14 @@ export default function MarketplaceHeader({ user }) {
         <nav className="home-nav-links" aria-label="Điều hướng chính">
           <Link to="/" className="home-nav-link">Trang chủ</Link>
           {user && (
-            <Link to="/profile" className="home-nav-link">Hồ sơ</Link>
+            <>
+              <Link to="/my-shop" className="home-nav-link">Gian hàng</Link>
+              <Link to="/orders" className="home-nav-link">Đơn hàng</Link>
+              <Link to="/profile" className="home-nav-link">Hồ sơ</Link>
+              {user.role === 'admin' && (
+                <Link to="/admin" className="home-nav-link">Admin</Link>
+              )}
+            </>
           )}
         </nav>
 

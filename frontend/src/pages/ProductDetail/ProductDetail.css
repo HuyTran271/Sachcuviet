@@ -44,8 +44,8 @@
 
 .product-detail-image {
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
   border-radius: var(--radius-md);
   background-color: var(--color-surface-secondary);
 }
@@ -276,4 +276,33 @@
   .product-detail-main { padding: 20px 12px 40px; }
   .product-detail-layout { padding: 16px; }
   .product-detail-description { padding: 16px; }
+}
+
+.product-detail-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.product-detail-breadcrumb strong {
+  color: var(--color-text-primary);
+}
+
+.product-detail-assurance {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-primary-100);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-50);
+}
+
+.product-detail-assurance span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
 }

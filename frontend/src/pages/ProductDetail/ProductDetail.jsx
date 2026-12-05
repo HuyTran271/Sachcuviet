@@ -136,6 +136,13 @@ export default function ProductDetail() {
           <Alert type="warning" message="Không tìm thấy cuốn sách này." />
         ) : (
           <div className="product-detail-content">
+            <nav className="product-detail-breadcrumb" aria-label="Đường dẫn">
+              <Link to="/">Trang chủ</Link>
+              <span>/</span>
+              <span>{product.category?.name || 'Sách cũ'}</span>
+              <span>/</span>
+              <strong>{product.name}</strong>
+            </nav>
             {notice && <Alert type="success" message={notice} onClose={() => setNotice('')} />}
             {error && <Alert type="error" message={error} onClose={() => setError('')} />}
 
@@ -234,6 +241,11 @@ export default function ProductDetail() {
                       Đăng nhập để thêm vào giỏ
                     </Button>
                   )}
+                </div>
+
+                <div className="product-detail-assurance">
+                  <strong>Mua sách rõ thông tin</strong>
+                  <span>Giá, tình trạng, số lượng còn và gian hàng bán được hiển thị trước khi đặt hàng.</span>
                 </div>
 
                 {user && (

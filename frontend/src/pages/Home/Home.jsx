@@ -127,8 +127,77 @@ export default function Home() {
 
       <main className="home-main">
         <div className="home-content">
-          <h1 className="home-title">Khám phá sách cũ</h1>
-          <p className="home-subtitle">Tìm cuốn sách bạn cần từ các gian hàng trên Sách Cũ Việt.</p>
+          <section className="home-hero" aria-labelledby="home-hero-title">
+            <div className="home-hero-copy">
+              <p className="home-hero-eyebrow">Chợ sách cũ cho sinh viên</p>
+              <h1 id="home-hero-title" className="home-hero-title">
+                Sách cũ còn giá trị, người cần sách tìm thấy nhau nhanh hơn.
+              </h1>
+              <p className="home-hero-text">
+                Sách Cũ Việt giúp sinh viên đăng bán sách đã học xong, tìm sách theo tên hoặc tác giả,
+                lọc theo thể loại và giá, rồi đặt hàng ngay trên cùng một hệ thống.
+              </p>
+              <div className="home-hero-actions">
+                <a className="home-hero-primary" href="#books">
+                  Khám phá sách
+                </a>
+                <button
+                  type="button"
+                  className="home-hero-secondary"
+                  onClick={() => navigate(user ? '/my-products/new' : '/register')}
+                >
+                  {user ? 'Đăng bán sách' : 'Tạo tài khoản bán sách'}
+                </button>
+              </div>
+              <div className="home-hero-stats" aria-label="Thông tin nhanh">
+                <span>
+                  <strong>{total > 0 ? total : products.length}</strong> cuốn đang hiển thị
+                </span>
+                <span>
+                  <strong>{categories.length}</strong> thể loại
+                </span>
+                <span>
+                  <strong>C2C</strong> người dùng với người dùng
+                </span>
+              </div>
+            </div>
+
+            <div className="home-hero-panel" aria-hidden="true">
+              <div className="home-hero-book home-hero-book-main">
+                <span>Giáo trình</span>
+                <strong>Sách Cũ Việt</strong>
+                <small>Mua bán sách cũ minh bạch</small>
+              </div>
+              <div className="home-hero-book home-hero-book-side">
+                <span>Tìm nhanh</span>
+                <strong>Tên sách, tác giả, giá</strong>
+              </div>
+              <div className="home-hero-note">
+                <strong>Quy trình gọn</strong>
+                <span>Xem sách, thêm giỏ, đặt hàng, theo dõi đơn.</span>
+              </div>
+            </div>
+          </section>
+
+          <section className="home-intro-grid" aria-label="Giới thiệu nhanh">
+            <article>
+              <h2>Tìm sách dễ hơn</h2>
+              <p>Tìm theo tên sách hoặc tác giả, lọc theo thể loại, khoảng giá và tình trạng sách.</p>
+            </article>
+            <article>
+              <h2>Gian hàng rõ ràng</h2>
+              <p>Mỗi người bán có gian hàng riêng để đăng sách, quản lý giá và số lượng tồn kho.</p>
+            </article>
+            <article>
+              <h2>Đặt hàng có trạng thái</h2>
+              <p>Người mua theo dõi đơn hàng, người bán xử lý đơn theo từng trạng thái cụ thể.</p>
+            </article>
+          </section>
+
+          <div className="home-section-heading" id="books">
+            <h2>Khám phá sách cũ</h2>
+            <p>Tìm cuốn sách bạn cần từ các gian hàng trên Sách Cũ Việt.</p>
+          </div>
 
           <div className="home-category-chips" aria-label="Danh mục sách">
             <button
@@ -331,6 +400,14 @@ export default function Home() {
           )}
         </div>
       </main>
+
+      <footer className="home-footer">
+        <div>
+          <strong>Sách Cũ Việt</strong>
+          <span>Chợ sách cũ C2C cho sinh viên: đăng bán, tìm sách, đặt hàng và theo dõi đơn.</span>
+        </div>
+        <span>React, Express, MongoDB</span>
+      </footer>
     </div>
   );
 }
