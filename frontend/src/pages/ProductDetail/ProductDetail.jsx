@@ -27,6 +27,7 @@ export default function ProductDetail() {
   const [user] = useState(getCurrentUser);
 
   const [product, setProduct] = useState(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -39,6 +40,7 @@ export default function ProductDetail() {
       if (!cancelled) {
         setLoading(true);
         setError('');
+        setActiveImageIndex(0);
       }
     });
     getProduct(id)
@@ -60,7 +62,9 @@ export default function ProductDetail() {
   const outOfStock = stock <= 0;
 
 
-  const mainImage = productImageUrl(product?.images?.[0]);
+  const mainImage = productImageUrl(
+    product?.images?.[activeImageIndex] ?? product?.images?.[0],
+  );
 
   return (
     <div className="product-detail-container">
@@ -75,6 +79,13 @@ export default function ProductDetail() {
           <Alert type="warning" message="Không tìm thấy cuốn sách này." />
         ) : (
           <div className="product-detail-content">
+            <nav className="product-detail-breadcrumb" aria-label="Đường dẫn">
+              <Link to="/">Trang chủ</Link>
+              <span>/</span>
+              <span>{product.category?.name || 'Sách cũ'}</span>
+              <span>/</span>
+              <strong>{product.name}</strong>
+            </nav>
             {notice && <Alert type="success" message={notice} onClose={() => setNotice('')} />}
             {error && <Alert type="error" message={error} onClose={() => setError('')} />}
 
@@ -88,12 +99,22 @@ export default function ProductDetail() {
                 {product.images?.length > 1 && (
                   <div className="product-detail-thumbnails">
                     {product.images.map((image, index) => (
-                      <img
+                      <button
                         key={`${image}-${index}`}
-                        src={productImageUrl(image)}
-                        alt={`${product.name} - ảnh ${index + 1}`}
-                        className="product-detail-thumbnail"
-                      />
+                        type="button"
+                        className={`product-detail-thumbnail-button${
+                          index === activeImageIndex ? ' active' : ''
+                        }`}
+                        onClick={() => setActiveImageIndex(index)}
+                        aria-label={`Xem ảnh ${index + 1}`}
+                        aria-pressed={index === activeImageIndex}
+                      >
+                        <img
+                          src={productImageUrl(image)}
+                          alt={`${product.name} - ảnh ${index + 1}`}
+                          className="product-detail-thumbnail"
+                        />
+                      </button>
                     ))}
                   </div>
                 )}
@@ -138,6 +159,45 @@ export default function ProductDetail() {
                 </dl>
 
 
+<<<<<<< HEAD
+                <div className="product-detail-assurance">
+                  <strong>Mua sách rõ thông tin</strong>
+                  <span>Giá, tình trạng, số lượng còn và gian hàng bán được hiển thị trước khi đặt hàng.</span>
+                </div>
+
+                {user && (
+                  <div className="product-detail-report">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowReportForm((prev) => !prev)}
+                    >
+                      {showReportForm ? 'Đóng báo cáo' : 'Báo cáo vi phạm'}
+                    </Button>
+
+                    {showReportForm && (
+                      <form className="product-detail-report-form" onSubmit={handleReportSubmit}>
+                        <label htmlFor="product-detail-report-reason" className="product-detail-report-label">
+                          Lý do báo cáo
+                        </label>
+                        <textarea
+                          id="product-detail-report-reason"
+                          className="product-detail-report-textarea"
+                          rows="4"
+                          value={reportReason}
+                          onChange={(event) => setReportReason(event.target.value)}
+                          placeholder="Ví dụ: sách giả, mô tả sai sự thật, giá không đúng..."
+                        />
+                        {reportError && <Alert type="error" message={reportError} />}
+                        <Button type="submit" variant="primary" size="sm" loading={reporting}>
+                          Gửi báo cáo
+                        </Button>
+                      </form>
+                    )}
+                  </div>
+                )}
+=======
+>>>>>>> main
               </div>
             </div>
 

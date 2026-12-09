@@ -20,7 +20,11 @@ const isAdmin = (req) => req.user && req.user.role === 'admin';
 // @access Public
 const listProducts = async (req, res, next) => {
     try {
+<<<<<<< HEAD
+        const { q, category, minPrice, maxPrice, condition, shop } = req.query;
+=======
         const { q, category, shop, minPrice, maxPrice, condition } = req.query;
+>>>>>>> main
 
         const page = Math.max(1, parseInt(req.query.page, 10) || 1);
         const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 12));
@@ -200,7 +204,11 @@ const updateProduct = async (req, res, next) => {
         const owned = await getOwnedProduct(req, res);
         if (!owned) return;
         const { product } = owned;
-        const { name, category, description, price, stock, condition, status, author } = req.body || {};
+        // C2: seller KHONG duoc doi status. Status chi admin duoc doi qua
+        // PUT /api/admin/products/:id/status, neu de seller doi o day
+        // thi seller tu mo lai san pham admin vua an. Field status gui
+        // kem se bi bo qua (cac field khac van cap nhat binh thuong).
+        const { name, category, description, price, stock, condition, author } = req.body || {};
 
         if (name !== undefined) {
             if (typeof name !== 'string' || !name.trim()) {
@@ -241,12 +249,6 @@ const updateProduct = async (req, res, next) => {
                 return res.status(400).json({ message: 'Tình trạng sản phẩm phải là new hoặc used.' });
             }
             product.condition = condition;
-        }
-        if (status !== undefined) {
-            if (!['active', 'inactive'].includes(status)) {
-                return res.status(400).json({ message: 'Trạng thái sản phẩm phải là active hoặc inactive.' });
-            }
-            product.status = status;
         }
         if (author !== undefined) {
             if (typeof author !== 'string') {

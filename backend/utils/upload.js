@@ -3,7 +3,10 @@ import fs from 'node:fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { fileTypeFromFile } from 'file-type';
+<<<<<<< HEAD
+=======
 import { v2 as cloudinary } from 'cloudinary';
+>>>>>>> main
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadsDir = path.join(__dirname, '..', 'uploads');
@@ -97,6 +100,9 @@ const validateUploadedImages = async (req, res, next) => {
     return next();
 };
 
+<<<<<<< HEAD
+export { upload, uploadProductImages, uploadAvatar, validateUploadedImages };
+=======
 const uploadedFiles = (req) => [...(req.files || []), ...(req.file ? [req.file] : [])];
 
 const removeTemporaryFiles = async (files) =>
@@ -182,4 +188,5 @@ export {
     validateUploadedImages,
     storeUploadedImages
 };
+>>>>>>> main
 export default upload;

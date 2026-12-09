@@ -32,6 +32,11 @@ export default function ShopPublic() {
       }
     });
 
+<<<<<<< HEAD
+    // Backend loc san pham theo shop o GET /products?shop=<id>,
+    // frontend chi viec lay dung sach cua shop nay (toi da 100).
+=======
+>>>>>>> main
     Promise.all([getShop(id), listProducts({ shop: id, limit: 100 })])
       .then(([shopData, productsData]) => {
         if (cancelled) return;

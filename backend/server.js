@@ -1,6 +1,9 @@
 import dotenv from 'dotenv';
 dotenv.config();
 import connectDB from './config/config.js';
+<<<<<<< HEAD
+import app from './app.js';
+=======
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -12,8 +15,8 @@ import authRoutes from './routes/authRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
 import shopRoutes from './routes/shopRoutes.js';
 import productRoutes from './routes/productRoutes.js';
+>>>>>>> main
 
-const app = express();
 const port = process.env.PORT || 3003;
 
 if (!process.env.JWT_SECRET) {
@@ -29,6 +32,8 @@ if (!process.env.MONGODB_URL) {
 // Connect Database
 connectDB();
 
+<<<<<<< HEAD
+=======
 app.use(express.json());
 
 const configuredOrigins = [
@@ -93,6 +98,7 @@ app.use((err, req, res, next) => {
     });
 });
 
+>>>>>>> main
 app.listen(port, () => {
     console.log(`Server is running at http://localhost:${port}/`);
 });
