@@ -60,8 +60,6 @@ export default function ProductDetail() {
   const outOfStock = stock <= 0;
 
 
-
-
   const mainImage = productImageUrl(product?.images?.[0]);
 
   return (

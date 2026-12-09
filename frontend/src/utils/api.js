@@ -1,22 +1,9 @@
-// API client dùng chung cho frontend Sách Cũ Việt (Sprint 1 đến Sprint 3).
-//
-// Quy ước path:
-// - Public: GET /products, GET /products/:id, GET /categories, GET /shops/:id.
-// - Shop của người dùng: GET /shops/my, POST /shops, PUT /shops/my.
-// - Sản phẩm của người bán: POST /products, PUT /products/:id, DELETE /products/:id.
-// - Mọi request đều gửi kèm cookie phiên (credentials: 'include').
-
 import { API_BASE_URL } from './auth.js';
 
 export { API_BASE_URL };
 
-// Origin của API (API_BASE_URL bỏ đuôi /api), dùng để prefix ảnh '/uploads/...'.
 export const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
 
-// Trả về URL đầy đủ của ảnh sản phẩm.
-// - path đã là URL tuyệt đối (http/https/data:) thì giữ nguyên.
-// - path bắt đầu bằng '/uploads' (hoặc '/' nói chung) thì prefix bằng API_ORIGIN.
-// - path rỗng thì trả '' để phía gọi tự fallback ảnh mặc định.
 export function productImageUrl(path) {
   if (!path) return '';
   if (/^(https?:\/\/|data:)/i.test(path)) return path;
@@ -51,8 +38,6 @@ export const apiPut = (path, body) => request(path, { method: 'PUT', body });
 
 export const apiDelete = (path) => request(path, { method: 'DELETE' });
 
-// POST với FormData (upload ảnh): KHÔNG set Content-Type tay để
-// trình duyệt tự gắn boundary của multipart/form-data.
 export const apiPostForm = (path, formData) =>
   request(path, { method: 'POST', body: formData, isForm: true });
 

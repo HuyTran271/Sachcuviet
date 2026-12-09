@@ -44,7 +44,6 @@ export default function Home() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  // Bộ lọc đang nhập (chưa áp dụng) và bộ lọc đã áp dụng để gọi API.
   const [draftFilters, setDraftFilters] = useState(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
 
@@ -55,7 +54,6 @@ export default function Home() {
         if (!cancelled) setCategories(Array.isArray(data) ? data : data.categories || []);
       })
       .catch(() => {
-        // Không chặn trang chủ nếu chỉ lỗi tải thể loại.
         if (!cancelled) setCategories([]);
       });
     return () => {
