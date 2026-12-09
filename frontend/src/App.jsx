@@ -7,6 +7,9 @@ import ProductDetail from './pages/ProductDetail/ProductDetail';
 import ShopPublic from './pages/ShopPublic/ShopPublic';
 import MyShop from './pages/MyShop/MyShop';
 import ProductForm from './pages/ProductForm/ProductForm';
+import Cart from './pages/Cart/Cart';
+import Checkout from './pages/Checkout/Checkout';
+import Orders from './pages/Orders/Orders';
 import PrivateRoute from './components/common/PrivateRoute';
 
 function App() {
@@ -22,6 +25,9 @@ function App() {
         <Route path="/my-shop" element={<MyShop />} />
         <Route path="/my-products/new" element={<ProductForm />} />
         <Route path="/my-products/:id/edit" element={<ProductForm />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/orders" element={<Orders />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
