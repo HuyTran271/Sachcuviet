@@ -1,5 +1,7 @@
 import Shop from '../models/Shop.js';
 
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // @desc  Lấy shop của chính mình
 // @method GET
 // @endpoint /api/shops/my
@@ -11,6 +13,38 @@ const getMyShop = async (req, res, next) => {
             return res.status(404).json({ message: 'Bạn chưa có shop.' });
         }
         res.json({ success: true, shop });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc  Lấy danh sách shop công khai
+// @method GET
+// @endpoint /api/shops
+// @access Public
+const listShops = async (req, res, next) => {
+    try {
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 12));
+
+        const filter = { status: 'active' };
+
+        const { q } = req.query;
+        if (q && typeof q === 'string' && q.trim()) {
+            filter.name = new RegExp(escapeRegExp(q.trim()), 'i');
+        }
+
+        const total = await Shop.countDocuments(filter);
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+
+        const shops = await Shop.find(filter)
+            .select('name avatar description owner createdAt')
+            .populate('owner', 'name')
+            .sort({ createdAt: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit);
+
+        res.json({ success: true, shops, page, totalPages, total });
     } catch (error) {
         next(error);
     }
@@ -40,7 +74,7 @@ const createShop = async (req, res, next) => {
             name: name.trim(),
             owner: req.user._id,
             description: description || '',
-            avatar: req.file ? `/uploads/${req.file.filename}` : ''
+            avatar: req.file ? (req.file.cloudinaryUrl || `/uploads/${req.file.filename}`) : ''
         });
 
         res.status(201).json({ success: true, message: 'Tạo shop thành công.', shop });
@@ -77,7 +111,7 @@ const updateMyShop = async (req, res, next) => {
         }
 
         if (req.file) {
-            shop.avatar = `/uploads/${req.file.filename}`;
+            shop.avatar = req.file.cloudinaryUrl || `/uploads/${req.file.filename}`;
         }
 
         await shop.save();
@@ -105,6 +139,7 @@ const getShopById = async (req, res, next) => {
 
 export {
     getMyShop,
+    listShops,
     createShop,
     updateMyShop,
     getShopById

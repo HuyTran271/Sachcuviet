@@ -79,6 +79,8 @@ export default function MyShop() {
   useEffect(() => {
     if (!shop) return;
     let cancelled = false;
+    const shopId = String(shop._id || shop.id || '');
+    if (!shopId) return;
     queueMicrotask(() => {
       if (!cancelled) setProductsLoading(true);
     });
@@ -93,6 +95,9 @@ export default function MyShop() {
       .finally(() => {
         if (!cancelled) setProductsLoading(false);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [shop]);
 
   const handleSubmit = async (e) => {

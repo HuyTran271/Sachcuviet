@@ -1,33 +1,9 @@
-// API client dùng chung cho frontend Sách Cũ Việt (Sprint 3).
-//
-// Quy ước path (để agent backend đối chiếu):
-// - Các path đã chốt trong task: GET /products, GET /products/:id,
-//   GET /categories, GET /shops/:id.
-// - Các path còn lại dùng REST quy ước, backend cần map đúng như sau:
-//   GET /shops/my, POST /shops, PUT /shops/my,
-//   POST /products, PUT /products/:id, DELETE /products/:id,
-//   GET /cart, POST /cart { product, quantity },
-//   PUT /cart/:productId { quantity }, DELETE /cart/:productId,
-//   POST /orders, GET /orders/my, GET /orders/:id, GET /orders/seller,
-//   PUT /orders/:id/status { status },
-//   GET /admin/users, PUT /admin/users/:id/status { status },
-//   GET /admin/products, PUT /admin/products/:id/status { status },
-//   DELETE /admin/products/:id, GET /admin/orders,
-//   POST /reports { product, reason },
-//   GET /admin/reports, PUT /admin/reports/:id { status }.
-// - Mọi request đều gửi kèm cookie phiên (credentials: 'include').
-
 import { API_BASE_URL } from './auth.js';
 
 export { API_BASE_URL };
 
-// Origin của API (API_BASE_URL bỏ đuôi /api), dùng để prefix ảnh '/uploads/...'.
 export const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
 
-// Trả về URL đầy đủ của ảnh sản phẩm.
-// - path đã là URL tuyệt đối (http/https/data:) thì giữ nguyên.
-// - path bắt đầu bằng '/uploads' (hoặc '/' nói chung) thì prefix bằng API_ORIGIN.
-// - path rỗng thì trả '' để phía gọi tự fallback ảnh mặc định.
 export function productImageUrl(path) {
   if (!path) return '';
   if (/^(https?:\/\/|data:)/i.test(path)) return path;
@@ -63,8 +39,6 @@ export const apiPut = (path, body) => request(path, { method: 'PUT', body });
 
 export const apiDelete = (path) => request(path, { method: 'DELETE' });
 
-// POST với FormData (upload ảnh): KHÔNG set Content-Type tay để
-// trình duyệt tự gắn boundary của multipart/form-data.
 export const apiPostForm = (path, formData) =>
   request(path, { method: 'POST', body: formData, isForm: true });
 
@@ -75,7 +49,7 @@ export const apiPutForm = (path, formData) =>
 // Products & categories (public)
 // ---------------------------------------------------------------------------
 
-// params là object { q, category, minPrice, maxPrice, condition, page, limit }.
+// params là object { q, category, shop, minPrice, maxPrice, condition, page, limit }.
 // Các key rỗng ('' / null / undefined) được bỏ trước khi gửi.
 export function listProducts(params = {}) {
   const query = new URLSearchParams();
@@ -96,6 +70,17 @@ export const listCategories = () => apiGet('/categories');
 // Shops
 // ---------------------------------------------------------------------------
 
+export function listShops(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== '' && value !== null && value !== undefined) {
+      query.append(key, value);
+    }
+  });
+  const qs = query.toString();
+  return apiGet(qs ? `/shops?${qs}` : '/shops');
+}
+
 export const getMyShop = () => apiGet('/shops/my');
 
 export const createShop = (formData) => apiPostForm('/shops', formData);
@@ -115,6 +100,7 @@ export const updateProduct = (id, formData) =>
 
 export const deleteProduct = (id) => apiDelete(`/products/${encodeURIComponent(id)}`);
 
+<<<<<<< HEAD
 // ---------------------------------------------------------------------------
 // Cart
 // ---------------------------------------------------------------------------
@@ -180,3 +166,5 @@ export const adminListReports = () => apiGet('/admin/reports');
 
 export const adminUpdateReport = (id, status) =>
   apiPut(`/admin/reports/${encodeURIComponent(id)}`, { status });
+=======
+>>>>>>> main

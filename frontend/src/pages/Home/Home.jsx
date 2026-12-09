@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser } from '../../utils/auth';
-import { addToCart, listCategories, listProducts, productImageUrl } from '../../utils/api';
+import { listCategories, listProducts, listShops, productImageUrl } from '../../utils/api';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import Alert from '../../components/common/Alert';
@@ -10,7 +10,7 @@ import './Home.css';
 
 const PAGE_LIMIT = 12;
 
-const EMPTY_FILTERS = { q: '', category: '', minPrice: '', maxPrice: '', condition: '' };
+const EMPTY_FILTERS = { q: '', category: '', shop: '', minPrice: '', maxPrice: '', condition: '' };
 
 function formatPrice(price) {
   const value = Number(price);
@@ -33,6 +33,9 @@ export default function Home() {
   const navigate = useNavigate();
 
   const [categories, setCategories] = useState([]);
+  const [shopQuery, setShopQuery] = useState('');
+  const [shopSuggestions, setShopSuggestions] = useState([]);
+  const [shopSuggestionsOpen, setShopSuggestionsOpen] = useState(false);
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -41,7 +44,6 @@ export default function Home() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  // Bộ lọc đang nhập (chưa áp dụng) và bộ lọc đã áp dụng để gọi API.
   const [draftFilters, setDraftFilters] = useState(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
 
@@ -52,13 +54,35 @@ export default function Home() {
         if (!cancelled) setCategories(Array.isArray(data) ? data : data.categories || []);
       })
       .catch(() => {
-        // Không chặn trang chủ nếu chỉ lỗi tải thể loại.
         if (!cancelled) setCategories([]);
       });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    const keyword = shopQuery.trim();
+    if (!keyword) return undefined;
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      listShops({ q: keyword, limit: 10 })
+        .then((data) => {
+          if (!cancelled) {
+            setShopSuggestions(Array.isArray(data) ? data : data.shops || []);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setShopSuggestions([]);
+        });
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [shopQuery]);
 
   const fetchProducts = useCallback(async (filters, targetPage) => {
     setLoading(true);
@@ -88,9 +112,43 @@ export default function Home() {
     setDraftFilters((prev) => ({ ...prev, [field]: event.target.value }));
   };
 
+  const handleShopQueryChange = (event) => {
+    setShopQuery(event.target.value);
+    setDraftFilters((prev) => ({ ...prev, shop: '' }));
+    setShopSuggestionsOpen(true);
+  };
+
+  const selectShop = (shop) => {
+    setShopQuery(shop.name || '');
+    setDraftFilters((prev) => ({ ...prev, shop: shop._id }));
+    setShopSuggestionsOpen(false);
+  };
+
+  const handleShopKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      setShopSuggestionsOpen(false);
+      return;
+    }
+    if (
+      event.key === 'Enter' &&
+      shopSuggestionsOpen &&
+      shopSuggestions.length > 0 &&
+      !draftFilters.shop
+    ) {
+      event.preventDefault();
+      selectShop(shopSuggestions[0]);
+    }
+  };
+
   const handleSearch = (event) => {
     event.preventDefault();
+    if (shopQuery.trim() && !draftFilters.shop) {
+      setError('Hãy chọn gian hàng trong danh sách gợi ý.');
+      setShopSuggestionsOpen(true);
+      return;
+    }
     setNotice('');
+    setError('');
     setAppliedFilters(draftFilters);
     setPage(1);
   };
@@ -98,10 +156,14 @@ export default function Home() {
   const handleClearFilters = () => {
     setDraftFilters(EMPTY_FILTERS);
     setAppliedFilters(EMPTY_FILTERS);
+    setShopQuery('');
+    setShopSuggestions([]);
+    setShopSuggestionsOpen(false);
     setPage(1);
     setNotice('');
   };
 
+<<<<<<< HEAD
   const handleCategoryChip = (categoryId) => {
     setNotice('');
     setDraftFilters((prev) => ({ ...prev, category: categoryId }));
@@ -120,6 +182,8 @@ export default function Home() {
       setError(err.message || 'Không thêm được vào giỏ hàng.');
     }
   };
+=======
+>>>>>>> main
 
   return (
     <div className="home-container">
@@ -246,6 +310,42 @@ export default function Home() {
               </select>
             </div>
 
+            <div className="home-filter-field home-shop-field">
+              <label htmlFor="home-shop" className="home-filter-label">Gian hàng</label>
+              <input
+                id="home-shop"
+                className="home-filter-select home-shop-input"
+                type="text"
+                value={shopQuery}
+                onChange={handleShopQueryChange}
+                onFocus={() => setShopSuggestionsOpen(true)}
+                onBlur={() => setTimeout(() => setShopSuggestionsOpen(false), 120)}
+                onKeyDown={handleShopKeyDown}
+                placeholder="Gõ tên gian hàng"
+                autoComplete="off"
+              />
+              {shopSuggestionsOpen && shopQuery.trim() && shopSuggestions.length > 0 && (
+                <div className="home-shop-suggestions">
+                  {shopSuggestions.map((shop) => (
+                    <button
+                      key={shop._id}
+                      type="button"
+                      className="home-shop-suggestion"
+                      onMouseDown={(event) => {
+                        event.preventDefault();
+                        selectShop(shop);
+                      }}
+                    >
+                      <span>{shop.name}</span>
+                      {shop.owner?.name && (
+                        <span className="home-shop-suggestion-owner">{shop.owner.name}</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <Input
               id="home-min-price"
               label="Giá tối thiểu"
@@ -347,16 +447,6 @@ export default function Home() {
                           {outOfStock ? 'Hết hàng' : `Còn hàng (${product.stock})`}
                         </p>
 
-                        {user && (
-                          <Button
-                            variant="accent"
-                            size="sm"
-                            disabled={outOfStock}
-                            onClick={(event) => handleAddToCart(event, product)}
-                          >
-                            Thêm vào giỏ
-                          </Button>
-                        )}
                         {user && shopId && (
                           <button
                             type="button"
