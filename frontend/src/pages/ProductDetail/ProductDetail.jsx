@@ -157,47 +157,6 @@ export default function ProductDetail() {
                     </div>
                   )}
                 </dl>
-
-
-<<<<<<< HEAD
-                <div className="product-detail-assurance">
-                  <strong>Mua sách rõ thông tin</strong>
-                  <span>Giá, tình trạng, số lượng còn và gian hàng bán được hiển thị trước khi đặt hàng.</span>
-                </div>
-
-                {user && (
-                  <div className="product-detail-report">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setShowReportForm((prev) => !prev)}
-                    >
-                      {showReportForm ? 'Đóng báo cáo' : 'Báo cáo vi phạm'}
-                    </Button>
-
-                    {showReportForm && (
-                      <form className="product-detail-report-form" onSubmit={handleReportSubmit}>
-                        <label htmlFor="product-detail-report-reason" className="product-detail-report-label">
-                          Lý do báo cáo
-                        </label>
-                        <textarea
-                          id="product-detail-report-reason"
-                          className="product-detail-report-textarea"
-                          rows="4"
-                          value={reportReason}
-                          onChange={(event) => setReportReason(event.target.value)}
-                          placeholder="Ví dụ: sách giả, mô tả sai sự thật, giá không đúng..."
-                        />
-                        {reportError && <Alert type="error" message={reportError} />}
-                        <Button type="submit" variant="primary" size="sm" loading={reporting}>
-                          Gửi báo cáo
-                        </Button>
-                      </form>
-                    )}
-                  </div>
-                )}
-=======
->>>>>>> main
               </div>
             </div>
 

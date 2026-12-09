@@ -20,11 +20,7 @@ const isAdmin = (req) => req.user && req.user.role === 'admin';
 // @access Public
 const listProducts = async (req, res, next) => {
     try {
-<<<<<<< HEAD
-        const { q, category, minPrice, maxPrice, condition, shop } = req.query;
-=======
         const { q, category, shop, minPrice, maxPrice, condition } = req.query;
->>>>>>> main
 
         const page = Math.max(1, parseInt(req.query.page, 10) || 1);
         const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 12));

@@ -163,27 +163,6 @@ export default function Home() {
     setNotice('');
   };
 
-<<<<<<< HEAD
-  const handleCategoryChip = (categoryId) => {
-    setNotice('');
-    setDraftFilters((prev) => ({ ...prev, category: categoryId }));
-    setAppliedFilters((prev) => ({ ...prev, category: categoryId }));
-    setPage(1);
-  };
-
-  const handleAddToCart = async (event, product) => {
-    event.stopPropagation();
-    setNotice('');
-    setError('');
-    try {
-      await addToCart(product._id, 1);
-      setNotice(`Đã thêm "${product.name}" vào giỏ hàng.`);
-    } catch (err) {
-      setError(err.message || 'Không thêm được vào giỏ hàng.');
-    }
-  };
-=======
->>>>>>> main
 
   return (
     <div className="home-container">

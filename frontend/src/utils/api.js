@@ -100,7 +100,6 @@ export const updateProduct = (id, formData) =>
 
 export const deleteProduct = (id) => apiDelete(`/products/${encodeURIComponent(id)}`);
 
-<<<<<<< HEAD
 // ---------------------------------------------------------------------------
 // Cart
 // ---------------------------------------------------------------------------
@@ -166,5 +165,3 @@ export const adminListReports = () => apiGet('/admin/reports');
 
 export const adminUpdateReport = (id, status) =>
   apiPut(`/admin/reports/${encodeURIComponent(id)}`, { status });
-=======
->>>>>>> main
